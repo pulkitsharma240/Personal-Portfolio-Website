@@ -104,28 +104,26 @@
   /* a short hint, until somebody has tried it */
   (function () { var h = $('[data-hint]'), n = 0; if (!fx) return; h.textContent = matchMedia('(hover: hover)').matches ? 'Move the mouse through the name' : 'Touch the name'; $('.hero').addEventListener('pointermove', function (e) { var r = $('.hero__name').getBoundingClientRect(); if (e.clientY > r.top && e.clientY < r.bottom && ++n > 24) h.classList.add('is-off'); }); })();
 
-  /* the mouse. The amber point is a real cursor image, so it is never late. The ring follows it and shows what can be done:
-     it wraps links and buttons, says "Open" on the films, marks the space the particles leave free, and reads the little resume like a magnifier. */
+  /* the mouse. The amber point is a real cursor image, so it is never late. A small search glass follows it: amber on links, dark on
+     buttons, with the word "Open" or "See" on the films, and over the little resume it is a real magnifier. */
   (function () {
     if (calm.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(forced-colors: active)').matches) return;
-    var SIZE = { '': 30, open: 92, see: 72, row: 44, field: 128, zoom: 176 }, SAY = { open: 'Open', see: 'See' }, PAGE = 780;
-    var box = d.createElement('div'), ring, say, is = '', el = null, at = null, mx = 0, my = 0, t0 = 0, runs = false, press = 1, turned = 0, c = { x: 0, y: 0, w: 30, h: 30, r: 15, s: 1 }, pad = [0, 0], round = 15;
+    var SIZE = { '': 30, link: 30, btn: 30, open: 50, see: 46, zoom: 104 }, SAY = { open: 'Open', see: 'See' }, PAGE = 640;
+    var box = d.createElement('div'), ring, say, is = '', el = null, at = null, mx = 0, my = 0, t0 = 0, runs = false, press = 1, turned = 0, c = { x: 0, y: 0, w: 30, s: 1 };
     box.className = 'lens'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<i></i><b></b><em></em>'; ring = box.firstChild; say = box.children[1];
 
     function look(e) {      // what is under the mouse?
       at = e; var a, n = ''; if (!e || !e.closest) e = root;
-      if (a = e.closest('.cv__page')) n = 'zoom'; else if (a = e.closest('.pr a.film')) n = 'open'; else if (a = e.closest('.hero__films a')) n = 'see'; else if (a = e.closest('.certs a')) n = 'row'; else if (a = e.closest('a, button, .rows span')) n = 'wrap'; else if ((a = e.closest('[data-stage]')) && root.classList.contains('gl')) n = 'field'; else a = null;
-      if (n === is && a === el) return; if (n !== is) { is = n; box.dataset.is = n; if (SAY[n]) say.textContent = SAY[n]; } el = a;
-      if (n === 'wrap') { var h = a.getBoundingClientRect().height, own = parseFloat(getComputedStyle(a).borderTopLeftRadius) || 0; pad = own ? [5, 5] : a.matches('.nav__links a') ? [0, -4] : a.matches('.go, .nav__me') ? [12, -4] : a.matches('span') ? [5, 3] : [h > 34 ? 14 : 8, h > 34 ? 9 : 4]; round = own ? own + 5 : 11; }
+      if (a = e.closest('.cv__page')) n = 'zoom'; else if (a = e.closest('.pr a.film')) n = 'open'; else if (a = e.closest('.hero__films a')) n = 'see'; else if (a = e.closest('.btn, .nav__menu')) n = 'btn'; else if (a = e.closest('a, button, .rows span')) n = 'link'; else a = null;
+      el = a; if (n !== is) { is = n; box.dataset.is = n; if (SAY[n]) say.textContent = SAY[n]; }
     }
     function tick(t) {
-      var dt = Math.min(.05, (t - t0) / 1000 || .016), far, q, x = mx, y = my, w, h, r, k; t0 = t;
+      var dt = Math.min(.05, (t - t0) / 1000 || .016), w, q, k; t0 = t;
       if (scrollY !== turned) { turned = scrollY; look(d.elementFromPoint(mx, my)); }
-      if (is === 'wrap') { q = el.getBoundingClientRect(); w = q.width + 2 * pad[0]; h = q.height + 2 * pad[1]; r = Math.min(h / 2, round); x = q.left + q.width / 2; y = q.top + q.height / 2; x += (mx - x) * .05; y += (my - y) * .08; } else { w = h = SIZE[is]; r = w / 2; }
-      k = 1 - Math.exp(-dt * (is === 'zoom' ? 26 : 19)); c.x += (x - c.x) * k; c.y += (y - c.y) * k; k = 1 - Math.exp(-dt * 17); c.w += (w - c.w) * k; c.h += (h - c.h) * k; c.r += (r - c.r) * k; c.s += (press - c.s) * (1 - Math.exp(-dt * 30));
-      box.style.width = c.w.toFixed(2) + 'px'; box.style.height = c.h.toFixed(2) + 'px'; ring.style.borderRadius = c.r.toFixed(2) + 'px'; box.style.transform = 'translate3d(' + (c.x - c.w / 2).toFixed(2) + 'px,' + (c.y - c.h / 2).toFixed(2) + 'px,0) scale(' + c.s.toFixed(3) + ')';
-      if (is === 'zoom') { q = el.getBoundingClientRect(); var tall = PAGE * q.height / q.width, u = Math.max(0, Math.min(1, (c.x - q.left) / q.width)), v = Math.max(0, Math.min(1, (c.y - q.top) / q.height)); ring.style.backgroundSize = PAGE + 'px ' + tall.toFixed(1) + 'px'; ring.style.backgroundPosition = (c.w / 2 - 4 - u * PAGE).toFixed(1) + 'px ' + (c.h / 2 - 4 - v * tall).toFixed(1) + 'px'; }
-      far = Math.abs(x - c.x) + Math.abs(y - c.y) + Math.abs(w - c.w) + Math.abs(h - c.h) + Math.abs(press - c.s) * 50; if (far > .08 || is === 'wrap' || is === 'zoom') requestAnimationFrame(tick); else runs = false;
+      w = SIZE[is]; k = 1 - Math.exp(-dt * (is === 'zoom' ? 28 : 21)); c.x += (mx - c.x) * k; c.y += (my - c.y) * k; c.w += (w - c.w) * (1 - Math.exp(-dt * 18)); c.s += (press - c.s) * (1 - Math.exp(-dt * 30));
+      box.style.width = box.style.height = c.w.toFixed(2) + 'px'; box.style.transform = 'translate3d(' + (c.x - c.w / 2).toFixed(2) + 'px,' + (c.y - c.w / 2).toFixed(2) + 'px,0) scale(' + c.s.toFixed(3) + ')';
+      if (is === 'zoom') { q = el.getBoundingClientRect(); var tall = PAGE * q.height / q.width, u = Math.max(0, Math.min(1, (c.x - q.left) / q.width)), v = Math.max(0, Math.min(1, (c.y - q.top) / q.height)); ring.style.backgroundSize = PAGE + 'px ' + tall.toFixed(1) + 'px'; ring.style.backgroundPosition = (c.w / 2 - 3 - u * PAGE).toFixed(1) + 'px ' + (c.w / 2 - 3 - v * tall).toFixed(1) + 'px'; }
+      if (Math.abs(mx - c.x) + Math.abs(my - c.y) + Math.abs(w - c.w) + Math.abs(press - c.s) * 50 > .08) requestAnimationFrame(tick); else runs = false;
     }
     function wake() { if (!runs) { runs = true; t0 = performance.now(); requestAnimationFrame(tick); } }
     addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mx = e.clientX; my = e.clientY; if (!box.parentNode) { d.body.append(box); root.classList.add('has-lens'); } if (!box.classList.contains('is-seen')) { c.x = mx; c.y = my; box.classList.add('is-seen'); } if (e.target !== at) look(e.target); wake(); }, { passive: true });
@@ -148,7 +146,7 @@
   /* the system: the same steps as the real code behind tensaloom.tech */
   (function () {
     var lab = $('[data-lab]'), map = $('[data-map]'), svg = $('.map__lines'), log = $('[data-log]'), run = $('[data-run]'), tabs = $$('[data-tab]'), NS = 'http://www.w3.org/2000/svg';
-    var up = { db: true, sheet: true, m1: true, m2: true, m3: true }, turn = 0, story = 'enquiry', lines = {};
+    var up = { db: true, sheet: true, m1: true, m2: true, m3: true }, turn = 0, story = 'chat', lines = {};
     var node = function (n) { return $('[data-n="' + n + '"]', map); };
     var wires = { enquiry: [['web', 'api'], ['api', 'db'], ['api', 'sheet']], chat: [['web', 'api'], ['api', 'm1'], ['api', 'm2'], ['api', 'm3']] };
 
@@ -218,11 +216,11 @@
     }
     function pick(s, focus) {
       story = s; lab.dataset.story = s; tabs.forEach(function (b) { var y = b.dataset.tab === s; b.setAttribute('aria-selected', y); b.tabIndex = y ? 0 : -1; if (y && focus) b.focus(); }); map.setAttribute('aria-labelledby', 't-' + s);
-      $$('[data-for]', map).forEach(function (e) { e.hidden = e.dataset.for !== s; }); run.textContent = s === 'enquiry' ? 'Send an enquiry' : 'Ask a question'; draw();
+      $$('[data-for]', map).forEach(function (e) { e.hidden = e.dataset.for !== s; }); run.textContent = s === 'enquiry' ? 'Send an enquiry' : 'Send a question'; draw();
     }
     tabs.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.tab); go(); }); b.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { pick(story === 'enquiry' ? 'chat' : 'enquiry', true); go(); } }); });
     $$('[data-sw]', map).forEach(function (b) { b.addEventListener('click', function () { var n = b.dataset.sw; up[n] = !up[n]; b.setAttribute('aria-checked', up[n]); go(); }); });
-    run.addEventListener('click', go); pick('enquiry'); addEventListener('resize', draw); if (d.fonts) d.fonts.ready.then(draw);
+    run.addEventListener('click', go); pick('chat'); addEventListener('resize', draw); if (d.fonts) d.fonts.ready.then(draw);
     var first = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { first.disconnect(); draw(); go(); } }, { threshold: .35 }); first.observe(map);
   })();
 

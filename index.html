@@ -72,21 +72,21 @@
 <section class="sys" id="system" aria-labelledby="sys-h">
   <div class="wrap">
     <div class="head"><h2 id="sys-h" data-rise>Press Send.<br>Then break something.</h2><p data-rise>This is how messages really travel on tensaloom.tech. Switch a part off and watch what the system does about it.</p></div>
-    <div class="lab" data-lab data-story="enquiry">
+    <div class="lab" data-lab data-story="chat">
       <div class="lab__bar">
-        <div class="lab__tabs" role="tablist" aria-label="Choose a system"><button role="tab" type="button" id="t-enquiry" aria-controls="lab-map" aria-selected="true" data-tab="enquiry">An enquiry</button><button role="tab" type="button" id="t-chat" aria-controls="lab-map" aria-selected="false" tabindex="-1" data-tab="chat">A chat question</button></div>
-        <button class="btn btn--hot" type="button" data-run>Send an enquiry</button>
+        <div class="lab__tabs" role="tablist" aria-label="Choose a system"><button role="tab" type="button" id="t-chat" aria-controls="lab-map" aria-selected="true" data-tab="chat">A chat question</button><button role="tab" type="button" id="t-enquiry" aria-controls="lab-map" aria-selected="false" tabindex="-1" data-tab="enquiry">An enquiry</button></div>
+        <button class="btn btn--hot" type="button" data-run>Send a question</button>
       </div>
       <div class="lab__body">
-        <div class="map" id="lab-map" role="tabpanel" aria-labelledby="t-enquiry" data-map>
+        <div class="map" id="lab-map" role="tabpanel" aria-labelledby="t-chat" data-map>
           <svg class="map__lines" aria-hidden="true"></svg>
           <div class="nd nd--web" data-n="web"><b>Visitor</b><span data-say>Ready</span></div>
           <div class="nd nd--api" data-n="api"><b>Server</b><span data-say>Waiting</span></div>
-          <div class="nd nd--a" data-n="db" data-for="enquiry"><b>PostgreSQL</b><span data-say>Ready</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="PostgreSQL is running" data-sw="db"><i></i></button></div>
-          <div class="nd nd--c" data-n="sheet" data-for="enquiry"><b>Google Sheet</b><span data-say>Ready</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Google Sheet is running" data-sw="sheet"><i></i></button></div>
-          <div class="nd nd--a" data-n="m1" data-for="chat" hidden><b>Model 1</b><span data-say>Free</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Model 1 is free" data-sw="m1"><i></i></button></div>
-          <div class="nd nd--b" data-n="m2" data-for="chat" hidden><b>Model 2</b><span data-say>Free</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Model 2 is free" data-sw="m2"><i></i></button></div>
-          <div class="nd nd--c" data-n="m3" data-for="chat" hidden><b>Model 3</b><span data-say>Free</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Model 3 is free" data-sw="m3"><i></i></button></div>
+          <div class="nd nd--a" data-n="db" data-for="enquiry" hidden><b>PostgreSQL</b><span data-say>Ready</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="PostgreSQL is running" data-sw="db"><i></i></button></div>
+          <div class="nd nd--c" data-n="sheet" data-for="enquiry" hidden><b>Google Sheet</b><span data-say>Ready</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Google Sheet is running" data-sw="sheet"><i></i></button></div>
+          <div class="nd nd--a" data-n="m1" data-for="chat"><b>Model 1</b><span data-say>Free</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Model 1 is free" data-sw="m1"><i></i></button></div>
+          <div class="nd nd--b" data-n="m2" data-for="chat"><b>Model 2</b><span data-say>Free</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Model 2 is free" data-sw="m2"><i></i></button></div>
+          <div class="nd nd--c" data-n="m3" data-for="chat"><b>Model 3</b><span data-say>Free</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Model 3 is free" data-sw="m3"><i></i></button></div>
         </div>
         <ol class="log" data-log aria-live="polite" aria-label="What happened"></ol>
       </div>
