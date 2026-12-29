@@ -232,7 +232,4 @@
 
   /* copy the address */
   $$('[data-copy]').forEach(function (b) { var was = b.textContent; b.addEventListener('click', function () { navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = was; }, 1800); }, function () { b.textContent = 'Please copy by hand'; }); }); });
-
-  /* how fast it was, measured on this device */
-  addEventListener('load', function () { setTimeout(function () { var n = performance.getEntriesByType('navigation')[0]; if (n && n.loadEventEnd > 0 && n.loadEventEnd < 20000) $('[data-speed]').textContent = 'Plain HTML, CSS and JavaScript, no framework. Loaded in ' + (n.loadEventEnd / 1000).toFixed(1) + ' s on your device.'; }, 60); });
 })();
