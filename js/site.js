@@ -104,6 +104,37 @@
   /* a short hint, until somebody has tried it */
   (function () { var h = $('[data-hint]'), n = 0; if (!fx) return; h.textContent = matchMedia('(hover: hover)').matches ? 'Move the mouse through the name' : 'Touch the name'; $('.hero').addEventListener('pointermove', function (e) { var r = $('.hero__name').getBoundingClientRect(); if (e.clientY > r.top && e.clientY < r.bottom && ++n > 24) h.classList.add('is-off'); }); })();
 
+  /* the mouse. The amber point is a real cursor image, so it is never late. The ring follows it and shows what can be done:
+     it wraps links and buttons, says "Open" on the films, marks the space the particles leave free, and reads the little resume like a magnifier. */
+  (function () {
+    if (calm.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(forced-colors: active)').matches) return;
+    var SIZE = { '': 30, open: 92, see: 72, row: 44, field: 128, zoom: 176 }, SAY = { open: 'Open', see: 'See' }, PAGE = 780;
+    var box = d.createElement('div'), ring, say, is = '', el = null, at = null, mx = 0, my = 0, t0 = 0, runs = false, press = 1, turned = 0, c = { x: 0, y: 0, w: 30, h: 30, r: 15, s: 1 }, pad = [0, 0], round = 15;
+    box.className = 'lens'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<i></i><b></b><em></em>'; ring = box.firstChild; say = box.children[1];
+
+    function look(e) {      // what is under the mouse?
+      at = e; var a, n = ''; if (!e || !e.closest) e = root;
+      if (a = e.closest('.cv__page')) n = 'zoom'; else if (a = e.closest('.pr a.film')) n = 'open'; else if (a = e.closest('.hero__films a')) n = 'see'; else if (a = e.closest('.certs a')) n = 'row'; else if (a = e.closest('a, button, .rows span')) n = 'wrap'; else if ((a = e.closest('[data-stage]')) && root.classList.contains('gl')) n = 'field'; else a = null;
+      if (n === is && a === el) return; if (n !== is) { is = n; box.dataset.is = n; if (SAY[n]) say.textContent = SAY[n]; } el = a;
+      if (n === 'wrap') { var h = a.getBoundingClientRect().height, own = parseFloat(getComputedStyle(a).borderTopLeftRadius) || 0; pad = own ? [5, 5] : a.matches('.nav__links a') ? [0, -4] : a.matches('.go, .nav__me') ? [12, -4] : a.matches('span') ? [5, 3] : [h > 34 ? 14 : 8, h > 34 ? 9 : 4]; round = own ? own + 5 : 11; }
+    }
+    function tick(t) {
+      var dt = Math.min(.05, (t - t0) / 1000 || .016), far, q, x = mx, y = my, w, h, r, k; t0 = t;
+      if (scrollY !== turned) { turned = scrollY; look(d.elementFromPoint(mx, my)); }
+      if (is === 'wrap') { q = el.getBoundingClientRect(); w = q.width + 2 * pad[0]; h = q.height + 2 * pad[1]; r = Math.min(h / 2, round); x = q.left + q.width / 2; y = q.top + q.height / 2; x += (mx - x) * .05; y += (my - y) * .08; } else { w = h = SIZE[is]; r = w / 2; }
+      k = 1 - Math.exp(-dt * (is === 'zoom' ? 26 : 19)); c.x += (x - c.x) * k; c.y += (y - c.y) * k; k = 1 - Math.exp(-dt * 17); c.w += (w - c.w) * k; c.h += (h - c.h) * k; c.r += (r - c.r) * k; c.s += (press - c.s) * (1 - Math.exp(-dt * 30));
+      box.style.width = c.w.toFixed(2) + 'px'; box.style.height = c.h.toFixed(2) + 'px'; ring.style.borderRadius = c.r.toFixed(2) + 'px'; box.style.transform = 'translate3d(' + (c.x - c.w / 2).toFixed(2) + 'px,' + (c.y - c.h / 2).toFixed(2) + 'px,0) scale(' + c.s.toFixed(3) + ')';
+      if (is === 'zoom') { q = el.getBoundingClientRect(); var tall = PAGE * q.height / q.width, u = Math.max(0, Math.min(1, (c.x - q.left) / q.width)), v = Math.max(0, Math.min(1, (c.y - q.top) / q.height)); ring.style.backgroundSize = PAGE + 'px ' + tall.toFixed(1) + 'px'; ring.style.backgroundPosition = (c.w / 2 - 4 - u * PAGE).toFixed(1) + 'px ' + (c.h / 2 - 4 - v * tall).toFixed(1) + 'px'; }
+      far = Math.abs(x - c.x) + Math.abs(y - c.y) + Math.abs(w - c.w) + Math.abs(h - c.h) + Math.abs(press - c.s) * 50; if (far > .08 || is === 'wrap' || is === 'zoom') requestAnimationFrame(tick); else runs = false;
+    }
+    function wake() { if (!runs) { runs = true; t0 = performance.now(); requestAnimationFrame(tick); } }
+    addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mx = e.clientX; my = e.clientY; if (!box.parentNode) { d.body.append(box); root.classList.add('has-lens'); } if (!box.classList.contains('is-seen')) { c.x = mx; c.y = my; box.classList.add('is-seen'); } if (e.target !== at) look(e.target); wake(); }, { passive: true });
+    addEventListener('scroll', wake, { passive: true });
+    $('.cv').addEventListener('pointerenter', function () { box.style.setProperty('--page', 'url(' + new URL('assets/img/resume-big.webp', location.href).href + ')'); }, { once: true });      // the big page is only loaded when somebody comes near
+    addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') { press = .88; wake(); } else box.classList.remove('is-seen'); }); addEventListener('pointerup', function () { press = 1; wake(); });
+    root.addEventListener('pointerleave', function () { box.classList.remove('is-seen'); });
+  })();
+
   /* skills: move over a tool and the particles write it. Alone, they go through the list. */
   (function () {
     var box = $('[data-tools]'), stage = $('[data-word]'), all = [], at = 0, held = 0;
